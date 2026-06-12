@@ -3,20 +3,22 @@ import { NextRequest, NextResponse } from "next/server";
 const VERIFY_TOKEN = "brightbrain123";
 
 export async function GET(req: NextRequest) {
-  const searchParams = req.nextUrl.searchParams;
-
-  const mode = searchParams.get("hub.mode");
-  const token = searchParams.get("hub.verify_token");
-  const challenge = searchParams.get("hub.challenge");
+  const mode = req.nextUrl.searchParams.get("hub.mode");
+  const token = req.nextUrl.searchParams.get("hub.verify_token");
+  const challenge = req.nextUrl.searchParams.get("hub.challenge");
 
   if (mode === "subscribe" && token === VERIFY_TOKEN) {
-    return new Response(challenge, { status: 200 });
+    return new Response(challenge || "", {
+      status: 200,
+      headers: {
+        "Content-Type": "text/plain",
+      },
+    });
   }
 
-  return NextResponse.json(
-    { error: "Verification failed" },
-    { status: 403 }
-  );
+  return new Response("Forbidden", {
+    status: 403,
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -24,8 +26,5 @@ export async function POST(req: NextRequest) {
 
   console.log("Webhook Event:", JSON.stringify(body, null, 2));
 
-  return NextResponse.json(
-    { status: "received" },
-    { status: 200 }
-  );
+  return NextResponse.json({ status: "received" });
 }
